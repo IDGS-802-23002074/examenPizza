@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle del Pedido</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #d0d8e4; padding: 20px; }
+        .card { background: #c5cfe0; border: 1px solid #9aaabf; border-radius: 6px; padding: 16px; margin-bottom: 14px; max-width: 700px; margin-left: auto; margin-right: auto; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+        p { margin-bottom: 6px; font-size: .9rem; }
+        span { font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 10px; font-size: .9rem; }
+        th { background: #b0bccc; padding: 6px; border: 1px solid #9aaabf; text-align: left; }
+        td { padding: 5px 8px; border: 1px solid #c5cfe0; }
+        .total { font-weight: bold; margin-top: 10px; text-align: right; }
+        a.volver { display: inline-block; margin-bottom: 14px; text-decoration: none; color: #333; background: #e0e0e0; border: 1px solid #999; padding: 5px 14px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Detalle del Pedido #{{ pedido.id_pedido }}</h1>
+
+    <div style="max-width:700px; margin:0 auto;">
+        <a href="javascript:history.back()" class="volver">← Regresar</a>
+
+        <div class="card">
+            <p><span>Cliente:</span> {{ cliente.nombre }}</p>
+            <p><span>Dirección:</span> {{ cliente.direccion }}</p>
+            <p><span>Teléfono:</span> {{ cliente.telefono }}</p>
+            <p><span>Fecha del pedido:</span> {{ pedido.fecha }}</p>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom:8px;">Pizzas del pedido</h3>
+            <table>
+                <tr>
+                    <th>Tamaño</th>
+                    <th>Ingredientes</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+                </tr>
+                {% for detalle, pizza in detalles %}
+                <tr>
+                    <td>{{ pizza.tamano }}</td>
+                    <td>{{ pizza.ingredientes }}</td>
+                    <td>{{ detalle.cantidad }}</td>
+                    <td>${{ "%.2f"|format(detalle.subtotal|float) }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            <p class="total">Total del pedido: ${{ "%.2f"|format(pedido.total|float) }}</p>
+        </div>
+    </div>
+</body>
+</html>

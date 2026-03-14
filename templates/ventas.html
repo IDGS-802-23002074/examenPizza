@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de Ventas</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #d0d8e4; padding: 20px; }
+        .card { background: #c5cfe0; border: 1px solid #9aaabf; border-radius: 6px; padding: 16px; margin-bottom: 14px; max-width: 800px; margin-left: auto; margin-right: auto; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+        label { font-weight: bold; font-size: .9rem; }
+        input[type=text] { padding: 5px; border: 1px solid #7a8fa6; border-radius: 4px; margin-left: 6px; }
+        input[type=submit] { padding: 5px 18px; margin-left: 10px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 10px; font-size: .9rem; }
+        th { background: #b0bccc; padding: 6px; border: 1px solid #9aaabf; text-align: left; }
+        td { padding: 5px 8px; border: 1px solid #c5cfe0; }
+        .total { font-weight: bold; margin-top: 10px; text-align: right; }
+        .flash { padding: 8px 12px; margin-bottom: 10px; border-radius: 4px; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; }
+        a.volver { display: inline-block; margin-bottom: 14px; text-decoration: none; color: #333; background: #e0e0e0; border: 1px solid #999; padding: 5px 14px; border-radius: 4px; }
+        a.ver { color: #1a5dad; font-size: .85rem; }
+    </style>
+</head>
+<body>
+    <h1>Consulta de Ventas</h1>
+
+    <div style="max-width:800px; margin:0 auto;">
+        <a href="/" class="volver">← Regresar</a>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <div class="card">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <label>Día de la semana:</label>
+                {{ form.dia(placeholder="ej: lunes") }}
+                &nbsp;&nbsp;
+                <label>Mes:</label>
+                {{ form.mes(placeholder="ej: enero") }}
+                {{ form.buscar() }}
+            </form>
+        </div>
+
+        {% if tipo_busqueda %}
+        <div class="card">
+            <h3>Resultados para: {{ tipo_busqueda }}</h3>
+            {% if resultados %}
+            <table>
+                <tr>
+                    <th>Cliente</th><th>Fecha</th><th>Total</th><th>Detalle</th>
+                </tr>
+                {% for r in resultados %}
+                <tr>
+                    <td>{{ r.nombre }}</td>
+                    <td>{{ r.fecha }}</td>
+                    <td>${{ "%.2f"|format(r.total|float) }}</td>
+                    <td><a href="/detalle/{{ r.id_pedido }}" class="ver">Ver detalle</a></td>
+                </tr>
+                {% endfor %}
+            </table>
+            <p class="total">Total acumulado: ${{ "%.2f"|format(total_acumulado|float) }}</p>
+            {% else %}
+            <p>No hay ventas para {{ tipo_busqueda }}.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

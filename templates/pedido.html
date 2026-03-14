@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pizzería – Registro de Pedido</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #d0d8e4; padding: 20px; }
+        .container { max-width: 960px; margin: 0 auto; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+        .card { background: #c5cfe0; border: 1px solid #9aaabf; border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+
+        .fila-cliente { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+        .fila-cliente > div { flex: 1; min-width: 140px; }
+        .fila-cliente label { font-size: .85rem; font-weight: bold; display: block; margin-bottom: 3px; }
+        .fila-cliente input { padding: 4px 8px; border: 1px solid #7a8fa6; border-radius: 4px; width: 100%; }
+
+        .fila-pizza { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+        .grupo { flex: 1; min-width: 130px; }
+        .grupo legend, .grupo .titulo { font-size: .85rem; font-weight: bold; display: block; margin-bottom: 6px; }
+        .grupo fieldset { border: none; padding: 0; }
+        .radio-item, .check-item { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; font-size: .85rem; }
+        .campo-num input { width: 80px; padding: 4px 8px; border: 1px solid #7a8fa6; border-radius: 4px; }
+
+        .btn { background: #e0e0e0; border: 1px solid #999; padding: 5px 18px; border-radius: 4px; cursor: pointer; font-size: .85rem; margin-top: 8px; }
+        .btn:hover { background: #ccc; }
+        .btn-terminar { margin-left: 10px; }
+
+        .seccion-inferior { display: flex; gap: 14px; flex-wrap: wrap; }
+        .tabla-wrap { flex: 3; min-width: 280px; }
+        table { width: 100%; border-collapse: collapse; font-size: .82rem; background: white; }
+        th { background: #b0bccc; padding: 5px 8px; border: 1px solid #9aaabf; text-align: left; }
+        td { padding: 4px 8px; border: 1px solid #c5cfe0; }
+        .total-carrito { font-weight: bold; margin-top: 8px; font-size: .9rem; }
+
+        .panel-ventas { flex: 2; min-width: 200px; }
+        .ventas-box { background: #c5cfe0; border: 1px solid #9aaabf; border-radius: 6px; padding: 14px; font-size: .85rem; }
+        .ventas-box h3 { margin-bottom: 8px; font-size: .9rem; }
+        .venta-item { margin-bottom: 4px; }
+        .total-dia { font-weight: bold; margin-top: 8px; }
+        a.btn-ventas { display: block; text-align: center; margin-top: 10px; text-decoration: none; color: #333; }
+
+        .flash { padding: 8px 12px; border-radius: 4px; margin-bottom: 8px; font-size: .88rem; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .info    { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🍕 Pizzería – Registro de Pedido</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/">
+        {{ form.hidden_tag() }}
+        <div class="card">
+
+            <div class="fila-cliente">
+                <div>
+                    {{ form.nombre.label }}
+                    {{ form.nombre() }}
+                </div>
+                <div>
+                    {{ form.direccion.label }}
+                    {{ form.direccion() }}
+                </div>
+                <div>
+                    {{ form.telefono.label }}
+                    {{ form.telefono() }}
+                </div>
+                <div>
+                    {{ form.fecha.label }}
+                    {{ form.fecha() }}
+                </div>
+            </div>
+
+            <div class="fila-pizza">
+                <div class="grupo">
+                    <fieldset>
+                        <legend>Tamaño Pizza</legend>
+                        {% for sub in form.tamano %}
+                        <div class="radio-item">
+                            {{ sub() }}
+                            <label for="{{ sub.id }}">{{ sub.label.text }}</label>
+                        </div>
+                        {% endfor %}
+                    </fieldset>
+                </div>
+
+                <div class="grupo">
+                    <fieldset>
+                        <legend>Ingredientes</legend>
+                        {% for sub in form.ingredientes %}
+                        <div class="check-item">
+                            {{ sub() }}
+                            <label for="{{ sub.id }}">{{ sub.label.text }}</label>
+                        </div>
+                        {% endfor %}
+                    </fieldset>
+                </div>
+
+                <div class="grupo campo-num">
+                    <span class="titulo">Núm. de Pizzas</span>
+                    {{ form.num_pizzas(min=1) }}
+                    {{ form.agregar(class="btn") }}
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="seccion-inferior">
+
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Tamaño</th><th>Ingredientes</th>
+                            <th>Cant.</th><th>SubTotal</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if carrito %}
+                            {% for item in carrito %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ item.tamano }}</td>
+                                <td>{{ item.ingredientes }}</td>
+                                <td>{{ item.cantidad }}</td>
+                                <td>${{ "%.2f"|format(item.subtotal) }}</td>
+                                <td>
+                                    <a href="/quitar/{{ loop.index0 }}"
+                                       onclick="return confirm('¿Eliminar esta pizza?')"
+                                       style="color:red; font-size:.8rem;">Quitar</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="6" style="text-align:center; color:#888;">Sin pizzas</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+
+                {% if carrito %}
+                <p class="total-carrito">
+                    Total estimado: ${{ "%.2f"|format(carrito|sum(attribute='subtotal')) }}
+                </p>
+                {% endif %}
+
+                <form method="POST" action="/" style="display:inline;">
+                    {{ form_terminar.hidden_tag() }}
+                    {{ form_terminar.terminar(class="btn btn-terminar") }}
+                </form>
+            </div>
+
+            <div class="panel-ventas">
+                <div class="ventas-box">
+                    <h3>Ventas del día (hoy)</h3>
+                    {% if ventas_hoy %}
+                        {% for v in ventas_hoy %}
+                        <div class="venta-item">{{ v.nombre }} — <strong>${{ "%.2f"|format(v.total|float) }}</strong></div>
+                        {% endfor %}
+                        <div class="total-dia">Total del día: ${{ "%.2f"|format(total_hoy|float) }}</div>
+                    {% else %}
+                        <p style="color:#555;">Sin ventas hoy.</p>
+                    {% endif %}
+                    <a href="/ventas" class="btn btn-ventas">Ventas totales por día</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
